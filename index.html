@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Courses</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(1200px 600px at 10% 10%, #1b1f3b, #0b0d17);
+      color: #eaeaf0;
+      min-height: 100vh;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .course-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .course-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+    }
+
+    .badge-soft {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .loading {
+      opacity: 0.7;
+      letter-spacing: 0.15em;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container py-5">
+    <!-- Header -->
+    <div class="text-center mb-5">
+      <h1 class="fw-bold">📚 Courses</h1>
+      <p class="text-secondary mt-2">Live data via Cloudflare Tunnel</p>
+    </div>
+
+    <!-- Content -->
+    <div id="courses" class="row g-4 justify-content-center">
+      <div class="col-12 text-center loading">
+        Loading courses…
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://trivia-would-guest-bachelor.trycloudflare.com/courses";
+
+    fetch(API_URL)
+      .then(res => res.json())
+      .then(data => {
+        const container = document.getElementById("courses");
+        container.innerHTML = "";
+
+        if (!data || data.length === 0) {
+          container.innerHTML = "<div class='text-center'>No courses found</div>";
+          return;
+        }
+
+        data.forEach(course => {
+          const col = document.createElement("div");
+          col.className = "col-md-6 col-lg-4";
+
+          col.innerHTML = `
+            <div class="glass course-card p-4 h-100">
+              <h5 class="fw-semibold mb-2">${course.title || "Untitled Course"}</h5>
+              <p class="text-secondary small mb-3">
+                ${course.description || "No description available"}
+              </p>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="badge badge-soft">
+                  ${course.category || "General"}
+                </span>
+                <span class="fw-semibold">
+                  ₹${course.price ?? "Free"}
+                </span>
+              </div>
+            </div>
+          `;
+
+          container.appendChild(col);
+        });
+      })
+      .catch(err => {
+        document.getElementById("courses").innerHTML =
+          "<div class='text-center text-danger'>Failed to load courses</div>";
+        console.error(err);
+      });
+  </script>
+
+</body>
+</html>
